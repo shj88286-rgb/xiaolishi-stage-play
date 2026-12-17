@@ -2638,6 +2638,30 @@ main.touch #guide .mobile{max-width:none;white-space:nowrap}
  #memory #copy,#caseBoard #cbNext,#radioView #rxCard{padding-block:16px 4px;gap:0;--turnH:21px}
 }
 </style>
+<style>
+#sub[data-view=about] #innerSub{width:min(87vw,850px,175vh);height:min(88dvh,955px)}
+#sub[data-view=about] #subBody{display:block;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sub[data-view=about] #subBody .projectNotes{display:block;max-width:100%;padding:1.55em 2.05em 1.95em;letter-spacing:.045em;font-size:calc(clamp(16px,1.18vw,20px) * var(--scale,1));line-height:1.84}
+#sub #subBody .projectNotes section+section{border-top:1px solid #201b173d;padding-top:1.25em;margin-top:1.35em}
+#sub #subBody .projectNotes h3{margin:0 0 .52em;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.22em .8em;color:var(--carmine);font-size:1.16em;line-height:1.44;letter-spacing:.1em;font-weight:790}
+#sub #subBody .projectNotes section:first-child h3{font-size:1.3em}
+#sub #subBody .projectNotes h3 small{display:block;letter-spacing:.08em;color:#635952;font:normal clamp(10px,.9vw,13px)/1.4 var(--type)!important}
+#sub #subBody .projectNotes p{margin:.56em 0 0;text-align:justify;line-break:strict;text-wrap:pretty;letter-spacing:.035em}
+#sub #subBody .projectNotes table{width:100%;border-collapse:collapse;text-align:left;color:inherit;font:inherit}
+#sub #subBody .projectNotes tr+tr{border-top:1px dashed #201b1733}
+#sub #subBody .projectNotes th,#sub #subBody .projectNotes td{padding:.29em 0;text-align:left;font:inherit}
+#sub #subBody .projectNotes th{width:5em;letter-spacing:.17em;font-weight:720}
+@media(max-height:550px),(max-width:700px){
+ #sub[data-view=about] #innerSub{width:90vw;height:92vh}
+ #sub[data-view=about] #subBody .projectNotes{padding:1.04em 1.38em 1.5em;font-size:calc(15px * var(--scale,1));line-height:1.73}
+ #sub #subBody .projectNotes section+section{padding-top:1em;margin-top:1.08em}
+ #sub #subBody .projectNotes section:first-child h3{font-size:1.19em}
+ #sub #subBody .projectNotes h3 small{font-size:10px!important}
+ #sub #subBody .projectNotes p{letter-spacing:.005em}
+}
+@media(min-width:440px){#sub[data-view=about] #subLatin{display:inline}}
+
+</style>
 </head>
 <body><aside id="turnDevice" aria-label="横屏游玩" role="dialog" aria-modal="true">
  <div class="rotateFrame">
@@ -2841,6 +2865,37 @@ main.touch #guide .mobile{max-width:none;white-space:nowrap}
 <small>KOWLOON　·　01</small><b role="status" aria-live="polite">正在准备舞台</b><i></i>
 <button hidden type="button">重新加载</button><button hidden type="button">返回</button>
 </div></div>
+<template id="projectAbout">
+<article class="leaves projectNotes" aria-label="关于小力士舞台复原计划">
+  <section>
+    <h3>小力士舞台复原计划<small lang="en">STAGE RECONSTRUCTION PROJECT</small></h3>
+    <p>《小力士舞台复原计划》是一款以小力士系列舞台作品为蓝本的第一人称沉浸式探索游戏。通过三维场景复原、物件交互与碎片化叙事，尝试将那些曾经短暂存在于舞台上的空间重新搭建起来，也为故事里未曾言明的年月，添上些许出于私心的想象。</p>
+    <p>在这里，你可以自由走动，翻阅信件，摆弄桌上的小物件，或是什么也不做，只是站在窗边晒一会儿太阳。</p>
+  </section>
+  <section>
+    <h3>创作说明<small lang="en">CREATOR'S NOTE</small></h3>
+    <p>本作根据原舞台作品及公开影像资料进行场景复原。受限于拍摄角度与现有资料，部分空间结构、陈设细节及物件内容经过合理补全与艺术加工。</p>
+    <p>游戏中的延伸剧情、人物回忆及相关文字均为二次创作，包含创作者对于原作及人物关系的个人理解。</p>
+  </section>
+  <section>
+    <h3>制作人员<small lang="en">CREDITS</small></h3>
+    <table aria-label="制作人员"><tbody>
+      <tr><th scope="row">策划</th><td>沈观复</td></tr>
+      <tr><th scope="row">制作</th><td>沈观复</td></tr>
+      <tr><th scope="row">文案</th><td>沈观复　沈渝</td></tr>
+    </tbody></table>
+  </section>
+  <section>
+    <h3>特别鸣谢<small lang="en">SPECIAL THANKS</small></h3>
+    <p>感谢那些创造了这些故事的人，感谢所有让这些人物得以鲜活地站在舞台上的人。<br>也感谢每一位在许久以后，仍旧愿意谈论他们、书写他们、惦念他们的人。</p>
+  </section>
+  <section>
+    <h3>版权与素材说明<small lang="en">COPYRIGHT &amp; ACKNOWLEDGEMENTS</small></h3>
+    <p>本作为非官方、非商业性质的同人创作，仅供同好交流与纪念。原作、人物形象及相关影像素材的权利归各自权利人所有。</p>
+  </section>
+</article>
+</template>
+
 <script type="module">
 
 const $=s=>document.querySelector(s),main=$('main'),wait=$('#stageWait'),message=wait.querySelector('b');
@@ -2885,8 +2940,7 @@ function open(id){
  $('#subTitle').textContent=menus[id][0];$('#subLatin').textContent=menus[id][1];body.replaceChildren();
  if(id==='prefs')body.innerHTML=prefHTML();
   if(id==='controls')body.innerHTML='<article class="leaves playHelp"><section class="deskHelp"><h3>电脑端</h3><p>使用 WASD 控制移动，按住鼠标拖动以转动视角。将鼠标移至物品上方，出现黄色轮廓后，点击或按 E 即可查看。按住 Tab 可高亮显示场景内所有可交互物品。</p><div class="keyHelp"><div><kbd>F</kbd>\u3000切换自由视角</div><div><kbd>E</kbd>\u3000查看物品</div><div><kbd>R</kbd>\u3000回到入口</div><div><kbd>Esc</kbd>\u3000返回或打开菜单</div></div></section><section class="phoneHelp"><h3>手机端</h3><p>请横屏游玩。左手推动轮盘控制移动，右手滑动屏幕转动视角。即使从物品上滑过，也可以正常转动视角。松开轮盘并停稳后，轻点物品即可查看。轻点眼睛图标，可显示场景内的交互提示。</p></section><section class="qualityHelp"><h3>画质说明</h3><p>自动画质模式下，移动或转动视角时将适当降低分辨率，停稳后自动恢复清晰。若希望始终保持高清画面，可在设置中选择「高清」模式。</p></section><section class="readHelp"><h3>阅读提示</h3><p>长段落会自动分页。文字还在出现时，轻点可显示本页全文，再点一下翻到下一页。查看办公室物品时，也可以右滑回看上一页。</p></section></article>';
-  if(id==='about')body.innerHTML='<article class="leaves"><small>STAGE RECONSTRUCTION PROJECT</small><h3>小力士舞台复原计划</h3><p>从舞台上的一个房间出发，复原它的光线、陈设和声音。观众可以走进布景，自己决定先在哪件物品前停下来。</p><p class="fine">探索进度保存在当前浏览器中。</p></article>';
-  if(id==='about')body.querySelector('article').insertAdjacentHTML('beforeend',"<details><summary>摄影、纸张与字体署名</summary><p>服装与室内材质</p><p><a href=\"https://sketchfab.com/3d-models/hangers-and-long-sleeve-shirt-14cc81980a06473a820f811596418fae\" target=\"_blank\" rel=\"noopener noreferrer\">Hangers and Long Sleeve Shirt</a> · dudecon · <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 4.0</a><br>调整模型尺寸、网格、细节与材质。</p><p><a href=\"https://polyhaven.com/a/dark_wood\" target=\"_blank\" rel=\"noopener noreferrer\">Dark Wood</a> / <a href=\"https://polyhaven.com/a/cotton_jersey\" target=\"_blank\" rel=\"noopener noreferrer\">Cotton Jersey</a> · Poly Haven · CC0</p><p>封面采用三张剧场实拍照片，经剪裁、调色和拼版。</p><div class=\"credline\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://unsplash.com/photos/stage-lighting-rig-above-an-empty-outdoor-amphitheater-stage-kzpSdVXMbZo\">Jonathan Phillips</a> · Unsplash</div><div class=\"credline\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://unsplash.com/photos/red-theater-curtain-WW1jsInXgwM\">Rob Laughter</a> · Unsplash</div><div class=\"credline\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://unsplash.com/photos/an-empty-auditorium-with-red-seats-and-a-stage-l0SiVK5WBH0\">Evan Jeung</a> · Unsplash</div><p>以下摄影与纸张素材用于界面拼贴及场景陈设，做了尺寸压缩、裁切和色调处理。街景只作剧情配景，照片中的行人与案件无关。剧照、人物照、合影和证件插画由项目方提供。</p><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:HK_Nathan_Road_1991.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">HK Nathan Road 1991</a><br>Roger Price (rogerwp) · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Hong_Kong,_1987_(6889100479).jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Hong Kong, 1987 (6889100479)</a><br>Nathan Hughes Hamilton · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Kowloon_Walled_City_-_1991.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Kowloon Walled City - 1991</a><br>Roger Price · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Hong_Kong,_1987_(6889108505).jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Hong Kong, 1987 (6889108505)</a><br>Nathan Hughes Hamilton · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Hong_Kong_back_alley_(51062797906).jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Hong Kong back alley (51062797906)</a><br>Raita Futo · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Hong_Kong,_1987_(24487082004).jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Hong Kong, 1987 (24487082004)</a><br>Nathan Hughes Hamilton · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Free_antique_damaged_wrinkled_stained_book_inside_cover_texture_for_layers_%282986258435%29.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Free antique damaged wrinkled stained book inside cover texture for layers</a><br>D Sharon Pruitt (Pink Sherbet Photography) · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://commons.wikimedia.org/wiki/File:Free_dark_vintage_paper_page_texture_for_layers_%282982207584%29.jpg\" target=\"_blank\" rel=\"noopener noreferrer\">Free dark vintage paper page texture for layers</a><br>D Sharon Pruitt (Pink Sherbet Photography) · <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 2.0</a></div><div class=\"credline\"><a href=\"https://ambientcg.com/view?id=Paper003\" target=\"_blank\" rel=\"noopener noreferrer\">Paper 003 (1K-JPG, Color)</a><br>ambientCG (Lennart Demes) · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC0 1.0</a></div><div class=\"credline\"><a href=\"https://ambientcg.com/view?id=Paper004\" target=\"_blank\" rel=\"noopener noreferrer\">Paper 004 (1K-JPG, Color)</a><br>ambientCG (Lennart Demes) · <a href=\"https://creativecommons.org/publicdomain/zero/1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC0 1.0</a></div><p>中文字体　<a href=\"https://github.com/google/fonts/tree/main/ofl/notoserifsc\" target=\"_blank\" rel=\"noopener noreferrer\">Noto Serif SC</a> / <a href=\"https://github.com/google/fonts/tree/main/ofl/mashanzheng\" target=\"_blank\" rel=\"noopener noreferrer\">Ma Shan Zheng</a><br>字体经项目子集化处理，随包附 SIL Open Font License 1.1 全文。</p></details>");
+  if(id==='about')body.append($('#projectAbout').content.cloneNode(true));
   if(id==='series')body.innerHTML=sceneCard();
   if(id==='newgame')body.innerHTML='<article class="leaves"><h3>继续探索还是重新开始？</h3><p><span>已为你保存上次的探索进度。</span>重新开始将清除当前场景的探索进度和历史记录。</p>'+menu(['resume','confirm'])+'</article>';
   
@@ -2942,7 +2996,7 @@ let validating=false;
   requestAnimationFrame(ripFrame)
  }
  
-const urls=["./assets/396b24f41ddfe4d52773.js", "./assets/a1771fa24a1dc1278f9f.json", "./assets/7656b33ca3e10e584cfc.bin", "./assets/841a5a998afc78a3cfc3.js"],cache=new Map();
+const urls=["./assets/396b24f41ddfe4d52773.js", "./assets/a1771fa24a1dc1278f9f.json", "./assets/7656b33ca3e10e584cfc.bin", "./assets/b4397c5c4c81d1d94fdf.js"],cache=new Map();
 let attempt=0,loaded=0;
 function progress(){
  wait.style.setProperty('--progress',(8+20*loaded)+'%')
