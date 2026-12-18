@@ -3028,22 +3028,50 @@ async function moduleFile(url){
    return (await Promise.race([import(url),deadline])).default
  }finally{clearTimeout(timer)}
 }
-function sceneData(i,url){
+// Same-origin recovery copies. Verify the original bytes before importing any module.
+const packs=[["stage/3767fe38b94ce0a0f68f.dat","396b24f41ddfe4d52773ecbda2c42b4840e3979b4dfdf2e0ee022e9b2c81c9b6",265696],["stage/527162d184c0fa274a35.dat","a1771fa24a1dc1278f9f6796500749d5e7b210812b6d41f431525827ee0d00ca",169788],["stage/deb2e77bb3e5df728e18.dat","7656b33ca3e10e584cfc20f9dfb1e7646bcbff2cf2e837d86bfabbf77d823e4b",511713],["stage/b7010acececbd375cd3a.dat","9457d75e3f2964253dc92323ee5315ee2901385b03479ef4d71f618f27d3cb8d",106544]];
+const canUnpack=typeof DecompressionStream==='function'&&!!window.crypto?.subtle;
+const preferPack=new URLSearchParams(location.search).get('boot')==='2';
+// The jacket's XYZ and triangle triples are delta coded and stored in six byte planes.
+function restoreJacket(buffer){
+ const src=new Uint8Array(buffer),dst=src.slice(),view=new DataView(dst.buffer);
+ const count=view.getUint32(0,true);
+ for(const [start,end] of [[8,8+6*count],[8+10*count,src.length]]){
+   const rows=(end-start)/6;
+   if(!Number.isInteger(rows)||rows<0||end>src.length)throw Error('invalid mesh');
+   for(let k=0;k<6;k++)for(let j=0;j<rows;j++)dst[start+6*j+k]=src[start+k*rows+j];
+   for(let k=start+6;k<end;k+=2)view.setUint16(k,view.getUint16(k,true)+view.getUint16(k-6,true),true)
+ }
+ return dst.buffer
+}
+async function unpack(i,url){
+ const packed=await sceneData(i,url,true);
+ const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+ let data=await new Response(stream).arrayBuffer();
+ if(i===2)data=restoreJacket(data);
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+ if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==packs[i][1])throw Error('invalid scene asset');
+ if(i===2)return data;
+ if(i===1)return JSON.parse(new TextDecoder().decode(data));
+ const src=URL.createObjectURL(new Blob([data],{type:'text/javascript'}));
+ try{return await moduleFile(src)}finally{URL.revokeObjectURL(src)}
+}
+function sceneData(i,url,packed=false){
  return new Promise((resolve,reject)=>{
    const request=new XMLHttpRequest();
    request.open('GET',url);
-   request.responseType=i===1?'json':'arraybuffer';
+   request.responseType=!packed&&i===1?'json':'arraybuffer';
    request.timeout=240000;
    let idle,last=0;
    const restart=()=>{
      clearTimeout(idle);
-     idle=setTimeout(()=>request.abort(),30000)
+     idle=setTimeout(()=>request.abort(),last||packed||!canUnpack?30000:16000)
    };
    request.onprogress=e=>{
-     if(e.loaded<=last)return;
+     if(received[i]===1||e.loaded<=last)return;
      last=e.loaded;restart();
      // Content-Length may describe the gzip stream rather than decoded bytes.
-     const size=e.lengthComputable&&e.total?e.total:(i===1?1301756:1042462);
+     const size=e.lengthComputable&&e.total?e.total:packed?packs[i][2]:(i===1?1301756:1042462);
      received[i]=Math.min(.98,last/size);progress()
    };
    request.onload=()=>{
@@ -3058,11 +3086,29 @@ function sceneData(i,url){
  })
 }
 async function download(i){
+ const backup=canUnpack&&urls[i].includes(packs[i][1].slice(0,20));
+ const packedFirst=preferPack||i===2;
+ let pending;
  for(let pass=0;pass<2;pass++){
    const n=tries[i]++;
-   const url=urls[i]+(n?'?retry='+n:'');
+   const packed=backup && (pass===0?packedFirst:!packedFirst);
+   const url=(packed?packs[i][0]:urls[i])+(n>1||(!backup&&n)?'?retry='+n:'');
    try{
-     const value=await (i===0||i===3?moduleFile(url):sceneData(i,url));
+     let value;
+     if(packed){
+       const copy=unpack(i,url);
+       value=await (pending?Promise.any([pending,copy]):copy)
+     }else if(i===1||i===2)value=await sceneData(i,url);
+     else if(backup&&!pass){
+       // The native import can still win if it finishes while the copy is loading.
+       pending=moduleFile(url);
+       let timer;
+       try{
+         value=await Promise.race([pending,new Promise((_,reject)=>{
+           timer=setTimeout(()=>reject(Error('try recovery copy')),16000)
+         })])
+       }finally{clearTimeout(timer)}
+     }else value=await moduleFile(url);
      if(i===0&&!value?.WebGLRenderer||i===1&&!value?.mats||i===2&&value?.byteLength!==1042462||i===3&&typeof value!=='function')throw Error('bad scene file');
      received[i]=1;progress();return value
    }catch(error){
