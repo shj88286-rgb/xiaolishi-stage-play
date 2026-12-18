@@ -3014,31 +3014,78 @@ let validating=false;
  }
  
 const urls=["./assets/396b24f41ddfe4d52773.js", "./assets/a1771fa24a1dc1278f9f.json", "./assets/7656b33ca3e10e584cfc.bin", "./assets/9457d75e3f2964253dc9.js"],cache=new Map();
-let attempt=0,loaded=0;
+const received=urls.map(()=>0),tries=urls.map(()=>0);
 function progress(){
- wait.style.setProperty('--progress',(8+20*loaded)+'%')
+ const completed=received.reduce((a,b)=>a+b,0);
+ wait.style.setProperty('--progress',(8+20*completed)+'%')
+}
+// Keep native module resolution. Unlike the data requests, import() exposes
+// neither a byte counter nor a way to abort a pending transfer.
+async function moduleFile(url){
+ let timer;
+ try{
+   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('module timeout')),90000)});
+   return (await Promise.race([import(url),deadline])).default
+ }finally{clearTimeout(timer)}
+}
+function sceneData(i,url){
+ return new Promise((resolve,reject)=>{
+   const request=new XMLHttpRequest();
+   request.open('GET',url);
+   request.responseType=i===1?'json':'arraybuffer';
+   request.timeout=240000;
+   let idle,last=0;
+   const restart=()=>{
+     clearTimeout(idle);
+     idle=setTimeout(()=>request.abort(),30000)
+   };
+   request.onprogress=e=>{
+     if(e.loaded<=last)return;
+     last=e.loaded;restart();
+     // Content-Length may describe the gzip stream rather than decoded bytes.
+     const size=e.lengthComputable&&e.total?e.total:(i===1?1301756:1042462);
+     received[i]=Math.min(.98,last/size);progress()
+   };
+   request.onload=()=>{
+     clearTimeout(idle);
+     if(request.status===200)resolve(request.response);
+     else reject(Error('asset '+request.status))
+   };
+   request.onabort=request.onerror=request.ontimeout=()=>{
+     clearTimeout(idle);reject(Error('transfer interrupted'))
+   };
+   request.send();restart()
+ })
+}
+async function download(i){
+ for(let pass=0;pass<2;pass++){
+   const n=tries[i]++;
+   const url=urls[i]+(n?'?retry='+n:'');
+   try{
+     const value=await (i===0||i===3?moduleFile(url):sceneData(i,url));
+     if(i===0&&!value?.WebGLRenderer||i===1&&!value?.mats||i===2&&value?.byteLength!==1042462||i===3&&typeof value!=='function')throw Error('bad scene file');
+     received[i]=1;progress();return value
+   }catch(error){
+     received[i]=0;progress();
+     if(pass)throw error;
+     await new Promise(resolve=>setTimeout(resolve,800))
+   }
+ }
 }
 function obtain(i){
  if(cache.has(i))return cache.get(i);
- const url=urls[i]+(attempt?'?retry='+attempt:'');
- const job=(i===0||i===3 ? import(url).then(m=>m.default) : fetch(url).then(r=>{
-   if(!r.ok)throw Error('asset '+r.status);
-   return i===1?r.json():r.arrayBuffer()
- })).then(value=>{
-   if(i===0&&!value?.WebGLRenderer||i===1&&!value?.mats||i===2&&value?.byteLength!==1042462||i===3&&typeof value!=='function')throw Error('bad scene file');
-   if(cache.get(i)===job){loaded++;progress()}return value
- }).catch(err=>{if(cache.get(i)===job)cache.delete(i);throw err});
+ const job=download(i).catch(err=>{if(cache.get(i)===job)cache.delete(i);throw err});
  cache.set(i,job);return job
 }
 let primed=false;
-function prepare(){
- const core=Promise.all(urls.map((_,i)=>obtain(i)));
+async function prepare(){
+ const core=await Promise.all(urls.map((_,i)=>obtain(i)));
  if(!primed){
    primed=true;
    const style=document.createElement('style');style.textContent="@font-face{font-family:StageInput;src:url(\"assets/fbf1f51bc7f6cebc7a0f.woff2\") format(\"woff2\");font-style:normal;font-weight:500;font-display:swap}";document.head.append(style);
    document.fonts?.load('500 20px StageInput').catch(()=>{});
    for(const url of ["assets/d68da31655bf47024af8.jpg", "assets/c42541f1bda0a14b39f1.jpg", "assets/47ea12dbf649109b02ea.jpg", "assets/9b79709806511b62567f.jpg", "assets/3cfcc652efd3aed2ccbc.png"]){
-     const link=document.createElement('link');link.rel='preload';link.as='image';link.href=url;link.fetchPriority='low';document.head.appendChild(link)
+     const link=document.createElement('link');link.rel='preload';link.as='image';link.crossOrigin='anonymous';link.href=url;link.fetchPriority='low';document.head.appendChild(link)
    }
  }
  return core
@@ -3052,16 +3099,16 @@ async function enter(resume,reset=false){
  if(pref.volume&&window.AudioContext)try{
    ticketSound??=new AudioContext();ticketSound.resume().catch(()=>{})
  }catch{}
- let timer,parts;
+ let parts;
  try{
-   parts=await Promise.race([prepare(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),28000)})])
+   parts=await prepare()
  }catch(error){
    message.textContent='舞台加载中断，请检查网络后重试';
    retry.hidden=cancel.hidden=false;retry.focus({preventScroll:true});
-   retry.onclick=()=>{attempt++;cache.clear();loaded=0;swapping=false;enter(resume,reset)};
-   cancel.onclick=()=>{attempt++;wait.hidden=true;swapping=false;orient();(page?inside:opts.firstElementChild).focus({preventScroll:true})};
+   retry.onclick=()=>{swapping=false;enter(resume,reset)};
+   cancel.onclick=()=>{wait.hidden=true;swapping=false;orient();(page?inside:opts.firstElementChild).focus({preventScroll:true})};
    return
- }finally{clearTimeout(timer)}
+ }
  message.textContent='正在布置九龙分局';await paint();
  const [three,data,mesh,run]=parts;
  try{
